@@ -47,3 +47,51 @@ Prototipo v0.3 en desarrollo.
 ## Autor
 
 Desiderio Hitos Padial.
+
+## Proyecto académico — UTAMED 2026-2027
+
+Este proyecto se utiliza como base para la Ruta de
+Aprendizaje Autónomo (RAAP) de Ingeniería del Software
+del Grado en Ingeniería Informática de UTAMED.
+
+### Objetivos académicos
+
+- Aplicar un proceso de desarrollo iterativo e incremental.
+- Gestionar requisitos mediante historias de usuario e issues.
+- Mantener la trazabilidad entre requisitos, commits y pruebas.
+- Aplicar principios de modularidad y calidad del software.
+- Utilizar integración continua mediante GitHub Actions.
+
+### Metodología de desarrollo
+
+El proyecto utiliza GitHub Issues y GitHub Projects para
+organizar el trabajo mediante un tablero Kanban:
+
+- Por hacer.
+- En progreso.
+- En revisión.
+- Hecho.
+
+La rama main está protegida y los cambios se integran
+mediante Pull Requests.
+
+### Alcance de la RAAP
+
+Se plantea mejorar el módulo de consulta y procesamiento
+del BOE mediante:
+
+- Consulta parametrizada por fecha.
+- Palabras clave configurables.
+- Tratamiento de errores.
+- Verificación de integridad y trazabilidad.
+- Pruebas unitarias reproducibles.
+
+El desarrollo se realizará en dos iteraciones.
+La integración de agentes de inteligencia artificial queda
+fuera del alcance de esta actividad académica.
+
+### Gestión del proyecto
+
+- [Repositorio](https://github.com/hitosdesi/KAD-PUBLIC)
+- [Issues](https://github.com/hitosdesi/KAD-PUBLIC/issues)
+- [Tablero Kanban](https://github.com/users/hitosdesi/projects/1)
