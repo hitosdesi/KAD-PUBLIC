@@ -9,9 +9,7 @@ from sources import boe
 
 @pytest.fixture
 def sin_red(monkeypatch):
-    peticion = Mock(
-        side_effect=AssertionError("Acceso HTTP no permitido")
-    )
+    peticion = Mock(side_effect=AssertionError("Acceso HTTP no permitido"))
     monkeypatch.setattr(boe.requests, "get", peticion)
     return peticion
 
@@ -37,9 +35,7 @@ def test_procesamiento_local(namespace, sin_red, tmp_path, monkeypatch):
 
     base = tmp_path / "data/processed/boe/local"
 
-    parseado = json.loads(
-        (base / "muestra_parsed.json").read_text(encoding="utf-8")
-    )
+    parseado = json.loads((base / "muestra_parsed.json").read_text(encoding="utf-8"))
 
     relevantes = json.loads(
         (base / "muestra_relevantes.json").read_text(encoding="utf-8")

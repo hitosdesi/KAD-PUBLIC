@@ -12,9 +12,7 @@ from sources import boe
     ["20260230", "20230229", "20261301", "2026-12-03"],
 )
 def test_fecha_invalida_no_realiza_peticion(fecha, monkeypatch):
-    peticion = Mock(
-        side_effect=AssertionError("No debe acceder a Internet")
-    )
+    peticion = Mock(side_effect=AssertionError("No debe acceder a Internet"))
     monkeypatch.setattr(boe.requests, "get", peticion)
 
     with pytest.raises(ValueError):
@@ -24,9 +22,7 @@ def test_fecha_invalida_no_realiza_peticion(fecha, monkeypatch):
 
 
 def test_cli_rechaza_fecha_invalida(monkeypatch, capsys):
-    peticion = Mock(
-        side_effect=AssertionError("No debe acceder a Internet")
-    )
+    peticion = Mock(side_effect=AssertionError("No debe acceder a Internet"))
     monkeypatch.setattr(boe.requests, "get", peticion)
 
     with pytest.raises(SystemExit) as error:
@@ -60,9 +56,5 @@ def test_consulta_fecha(argumentos, esperada, monkeypatch, tmp_path):
     app.main(argumentos)
 
     peticion.assert_called_once()
-    assert peticion.call_args.args[0] == (
-        f"{boe.BOE_BASE_URL}/{esperada}"
-    )
-    assert (
-        tmp_path / f"data/raw/boe/boe_{esperada}.xml"
-    ).is_file()
+    assert peticion.call_args.args[0] == (f"{boe.BOE_BASE_URL}/{esperada}")
+    assert (tmp_path / f"data/raw/boe/boe_{esperada}.xml").is_file()

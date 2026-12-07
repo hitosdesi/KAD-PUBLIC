@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime
-from pathlib import Path
 import hashlib
 import json
+from datetime import datetime
+from pathlib import Path
 
 import requests
-
 
 BOE_BASE_URL = "https://www.boe.es/datosabiertos/api/boe/sumario"
 
@@ -40,10 +39,7 @@ def obtener_sumario(fecha: str) -> dict:
 
     response = requests.get(
         url,
-        headers={
-            "Accept": "application/xml",
-            "User-Agent": "KAD-PUBLIC-OSINT/0.1"
-        },
+        headers={"Accept": "application/xml", "User-Agent": "KAD-PUBLIC-OSINT/0.1"},
         timeout=30,
     )
 
@@ -63,7 +59,9 @@ def obtener_sumario(fecha: str) -> dict:
     }
 
 
-def guardar_evidencia(resultado: dict, directorio: str = "data/raw/boe") -> tuple[Path, Path]:
+def guardar_evidencia(
+    resultado: dict, directorio: str = "data/raw/boe"
+) -> tuple[Path, Path]:
     """
     Guarda:
       - XML original sin modificar
@@ -80,11 +78,7 @@ def guardar_evidencia(resultado: dict, directorio: str = "data/raw/boe") -> tupl
 
     xml_path.write_bytes(resultado["content"])
 
-    metadata = {
-        k: v
-        for k, v in resultado.items()
-        if k != "content"
-    }
+    metadata = {k: v for k, v in resultado.items() if k != "content"}
 
     meta_path.write_text(
         json.dumps(metadata, indent=2, ensure_ascii=False),

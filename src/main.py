@@ -3,7 +3,7 @@ from datetime import date
 from pathlib import Path
 
 from sources.boe import guardar_evidencia, obtener_sumario, validar_fecha
-from sources.boe_parser import parsear_sumario, guardar_parseado
+from sources.boe_parser import guardar_parseado, parsear_sumario
 from tools.filter_boe import detectar_relevantes, guardar_relevantes
 
 
@@ -42,9 +42,7 @@ def main(argv=None):
 
     else:
         fecha = (
-            args.fecha
-            if args.fecha is not None
-            else date.today().strftime("%Y%m%d")
+            args.fecha if args.fecha is not None else date.today().strftime("%Y%m%d")
         )
 
         try:
