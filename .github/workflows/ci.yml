@@ -1,0 +1,67 @@
+name: KAD-PUBLIC CI
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Analisis estatico
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Ejecutar linting
+        run: ruff check src/ tests/
+
+      - name: Comprobar formato
+        run: ruff format --check src/ tests/
+
+  test:
+    name: Pruebas automatizadas
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Ejecutar Pytest
+        run: python -m pytest -v --junitxml=reports/pytest.xml
+
+      - name: Guardar informe de pruebas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-pytest
+          path: reports/pytest.xml
+          retention-days: 30
