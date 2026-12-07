@@ -1,12 +1,24 @@
+import argparse
 from datetime import date
 
-from sources.boe import obtener_sumario, guardar_evidencia
+from sources.boe import guardar_evidencia, obtener_sumario, validar_fecha
 from sources.boe_parser import parsear_sumario, guardar_parseado
 from tools.filter_boe import detectar_relevantes, guardar_relevantes
 
 
-def main():
-    fecha = date.today().strftime("%Y%m%d")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Consulta del BOE")
+    parser.add_argument(
+        "--fecha",
+        default=date.today().strftime("%Y%m%d"),
+        help="Fecha del BOE en formato AAAAMMDD (por defecto, hoy)",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        fecha = validar_fecha(args.fecha)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     print()
     print("KAD-PUBLIC OSINT v0.3")

@@ -15,14 +15,26 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def validar_fecha(fecha: str) -> str:
+    """Valida una fecha real en formato AAAAMMDD."""
+    if len(fecha) != 8 or not fecha.isascii() or not fecha.isdigit():
+        raise ValueError("La fecha debe tener formato AAAAMMDD")
+
+    try:
+        datetime.strptime(fecha, "%Y%m%d")
+    except ValueError as exc:
+        raise ValueError(f"Fecha no válida: {fecha}") from exc
+
+    return fecha
+
+
 def obtener_sumario(fecha: str) -> dict:
     """
     Descarga el sumario del BOE para una fecha AAAAMMDD.
     Devuelve metadatos + contenido original.
     """
 
-    if len(fecha) != 8 or not fecha.isdigit():
-        raise ValueError("La fecha debe tener formato AAAAMMDD")
+    fecha = validar_fecha(fecha)
 
     url = f"{BOE_BASE_URL}/{fecha}"
 
