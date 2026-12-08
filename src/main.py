@@ -1,38 +1,74 @@
+import argparse
 from datetime import date
+from pathlib import Path
 
-from sources.boe import obtener_sumario, guardar_evidencia
-from sources.boe_parser import parsear_sumario, guardar_parseado
+from sources.boe import guardar_evidencia, obtener_sumario, validar_fecha
+from sources.boe_parser import guardar_parseado, parsear_sumario
 from tools.filter_boe import detectar_relevantes, guardar_relevantes
 
 
-def main():
-    fecha = date.today().strftime("%Y%m%d")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Consulta del BOE")
+    modo = parser.add_mutually_exclusive_group()
+
+    modo.add_argument(
+        "--fecha",
+        help="Fecha del BOE en formato AAAAMMDD (por defecto, hoy)",
+    )
+
+    modo.add_argument(
+        "--xml",
+        type=Path,
+        help="Procesar un archivo XML local sin conexión",
+    )
+    args = parser.parse_args(argv)
 
     print()
     print("KAD-PUBLIC OSINT v0.3")
     print("=" * 50)
 
-    print(f"[+] Consultando BOE: {fecha}")
+    salida = Path("data/processed/boe")
 
-    resultado = obtener_sumario(fecha)
+    if args.xml is not None:
+        xml_path = args.xml
 
-    print(f"[+] HTTP: {resultado['status_code']}")
-    print(f"[+] SHA-256: {resultado['sha256']}")
+        if not xml_path.is_file():
+            parser.error(f"No existe el archivo XML: {xml_path}")
 
-    xml_path, meta_path = guardar_evidencia(resultado)
+        salida = salida / "local"
+        prefijo = xml_path.stem
 
-    print(f"[+] Evidencia original: {xml_path}")
-    print(f"[+] Metadatos:          {meta_path}")
+        print(f"[+] Procesando XML local: {xml_path}")
+
+    else:
+        fecha = (
+            args.fecha if args.fecha is not None else date.today().strftime("%Y%m%d")
+        )
+
+        try:
+            fecha = validar_fecha(fecha)
+        except ValueError as exc:
+            parser.error(str(exc))
+
+        print(f"[+] Consultando BOE: {fecha}")
+
+        resultado = obtener_sumario(fecha)
+
+        print(f"[+] HTTP: {resultado['status_code']}")
+        print(f"[+] SHA-256: {resultado['sha256']}")
+
+        xml_path, meta_path = guardar_evidencia(resultado)
+
+        print(f"[+] Evidencia original: {xml_path}")
+        print(f"[+] Metadatos:          {meta_path}")
+
+        prefijo = f"boe_{fecha}"
 
     print()
-    print("[+] Parseando XML oficial...")
+    print("[+] Parseando XML...")
 
     parseado = parsear_sumario(xml_path)
-
-    parsed_path = (
-        f"data/processed/boe/"
-        f"boe_{fecha}_parsed.json"
-    )
+    parsed_path = salida / f"{prefijo}_parsed.json"
 
     guardar_parseado(parseado, parsed_path)
 
@@ -43,10 +79,7 @@ def main():
 
     relevantes = detectar_relevantes(parseado["items"])
 
-    relevantes_path = (
-        f"data/processed/boe/"
-        f"boe_{fecha}_relevantes.json"
-    )
+    relevantes_path = salida / f"{prefijo}_relevantes.json"
 
     guardar_relevantes(relevantes, relevantes_path)
 

@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-
 PALABRAS_CLAVE = [
     "subvención",
     "subvenciones",
@@ -36,9 +35,7 @@ def detectar_relevantes(items: list[dict]) -> list[dict]:
         titulo_lower = titulo.lower()
 
         coincidencias = [
-            palabra
-            for palabra in PALABRAS_CLAVE
-            if palabra in titulo_lower
+            palabra for palabra in PALABRAS_CLAVE if palabra in titulo_lower
         ]
 
         if coincidencias:

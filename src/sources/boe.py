@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime
-from pathlib import Path
 import hashlib
 import json
+from datetime import datetime
+from pathlib import Path
 
 import requests
-
 
 BOE_BASE_URL = "https://www.boe.es/datosabiertos/api/boe/sumario"
 
@@ -15,23 +14,32 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def validar_fecha(fecha: str) -> str:
+    """Valida una fecha real en formato AAAAMMDD."""
+    if len(fecha) != 8 or not fecha.isascii() or not fecha.isdigit():
+        raise ValueError("La fecha debe tener formato AAAAMMDD")
+
+    try:
+        datetime.strptime(fecha, "%Y%m%d")
+    except ValueError as exc:
+        raise ValueError(f"Fecha no válida: {fecha}") from exc
+
+    return fecha
+
+
 def obtener_sumario(fecha: str) -> dict:
     """
     Descarga el sumario del BOE para una fecha AAAAMMDD.
     Devuelve metadatos + contenido original.
     """
 
-    if len(fecha) != 8 or not fecha.isdigit():
-        raise ValueError("La fecha debe tener formato AAAAMMDD")
+    fecha = validar_fecha(fecha)
 
     url = f"{BOE_BASE_URL}/{fecha}"
 
     response = requests.get(
         url,
-        headers={
-            "Accept": "application/xml",
-            "User-Agent": "KAD-PUBLIC-OSINT/0.1"
-        },
+        headers={"Accept": "application/xml", "User-Agent": "KAD-PUBLIC-OSINT/0.1"},
         timeout=30,
     )
 
@@ -51,7 +59,9 @@ def obtener_sumario(fecha: str) -> dict:
     }
 
 
-def guardar_evidencia(resultado: dict, directorio: str = "data/raw/boe") -> tuple[Path, Path]:
+def guardar_evidencia(
+    resultado: dict, directorio: str = "data/raw/boe"
+) -> tuple[Path, Path]:
     """
     Guarda:
       - XML original sin modificar
@@ -68,11 +78,7 @@ def guardar_evidencia(resultado: dict, directorio: str = "data/raw/boe") -> tupl
 
     xml_path.write_bytes(resultado["content"])
 
-    metadata = {
-        k: v
-        for k, v in resultado.items()
-        if k != "content"
-    }
+    metadata = {k: v for k, v in resultado.items() if k != "content"}
 
     meta_path.write_text(
         json.dumps(metadata, indent=2, ensure_ascii=False),
