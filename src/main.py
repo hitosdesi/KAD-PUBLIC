@@ -2,7 +2,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
-from sources.boe import guardar_evidencia, obtener_sumario, validar_fecha
+from sources.boe import ErrorDescarga, guardar_evidencia, obtener_sumario, validar_fecha
 from sources.boe_parser import guardar_parseado, parsear_sumario
 from tools.filter_boe import detectar_relevantes, guardar_relevantes
 
@@ -59,7 +59,10 @@ def main(argv=None):
 
         print(f"[+] Consultando BOE: {fecha}")
 
-        resultado = obtener_sumario(fecha)
+        try:
+            resultado = obtener_sumario(fecha)
+        except ErrorDescarga as exc:
+            parser.exit(1, f"[ERROR] {exc}\\n")
 
         print(f"[+] HTTP: {resultado['status_code']}")
         print(f"[+] SHA-256: {resultado['sha256']}")
