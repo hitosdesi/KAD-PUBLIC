@@ -106,3 +106,24 @@ def guardar_evidencia(
     )
 
     return xml_path, meta_path
+
+
+def verificar_evidencia(
+    xml_path: str | Path,
+    meta_path: str | Path,
+) -> bool:
+    """Comprueba el SHA-256 del XML frente al hash registrado."""
+    try:
+        contenido = Path(xml_path).read_bytes()
+
+        metadata = json.loads(Path(meta_path).read_text(encoding="utf-8"))
+
+    except (OSError, ValueError):
+        return False
+
+    if not isinstance(metadata, dict):
+        return False
+
+    hash_registrado = metadata.get("sha256")
+
+    return sha256_bytes(contenido) == hash_registrado

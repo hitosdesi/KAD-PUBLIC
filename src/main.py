@@ -2,7 +2,13 @@ import argparse
 from datetime import date
 from pathlib import Path
 
-from sources.boe import ErrorDescarga, guardar_evidencia, obtener_sumario, validar_fecha
+from sources.boe import (
+    ErrorDescarga,
+    guardar_evidencia,
+    obtener_sumario,
+    validar_fecha,
+    verificar_evidencia,
+)
 from sources.boe_parser import guardar_parseado, parsear_sumario
 from tools.filter_boe import detectar_relevantes, guardar_relevantes
 
@@ -28,7 +34,23 @@ def main(argv=None):
         help="Palabra clave personalizada (opcion repetible)",
     )
 
+    modo.add_argument(
+        "--verificar",
+        type=Path,
+        help="Verificar SHA-256 de una evidencia almacenada",
+    )
+
     args = parser.parse_args(argv)
+
+    if args.verificar is not None:
+        xml_path = args.verificar
+        meta_path = xml_path.with_suffix(".json")
+
+        if not verificar_evidencia(xml_path, meta_path):
+            parser.exit(1, "[ERROR] Fallo de integridad.\\n")
+
+        print("[+] Verificacion de integridad correcta.")
+        return
 
     print()
     print("KAD-PUBLIC OSINT v0.3")
@@ -68,6 +90,11 @@ def main(argv=None):
         print(f"[+] SHA-256: {resultado['sha256']}")
 
         xml_path, meta_path = guardar_evidencia(resultado)
+
+        if not verificar_evidencia(xml_path, meta_path):
+            parser.exit(1, "[ERROR] Fallo de integridad.\\n")
+
+        print("[+] Verificacion de integridad correcta.")
 
         print(f"[+] Evidencia original: {xml_path}")
         print(f"[+] Metadatos:          {meta_path}")
