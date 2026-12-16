@@ -10,6 +10,10 @@ import requests
 BOE_BASE_URL = "https://www.boe.es/datosabiertos/api/boe/sumario"
 
 
+class ErrorDescarga(RuntimeError):
+    """Error controlado durante la descarga del BOE."""
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -37,13 +41,29 @@ def obtener_sumario(fecha: str) -> dict:
 
     url = f"{BOE_BASE_URL}/{fecha}"
 
-    response = requests.get(
-        url,
-        headers={"Accept": "application/xml", "User-Agent": "KAD-PUBLIC-OSINT/0.1"},
-        timeout=30,
-    )
+    try:
+        response = requests.get(
+            url,
+            headers={
+                "Accept": "application/xml",
+                "User-Agent": "KAD-PUBLIC-OSINT/0.1",
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
 
-    response.raise_for_status()
+    except requests.exceptions.Timeout as exc:
+        raise ErrorDescarga("Tiempo de espera agotado al consultar el BOE.") from exc
+
+    except requests.exceptions.HTTPError as exc:
+        estado = exc.response.status_code if exc.response is not None else "desconocido"
+        raise ErrorDescarga(f"Error HTTP {estado} al consultar el BOE.") from exc
+
+    except requests.exceptions.ConnectionError as exc:
+        raise ErrorDescarga("No se pudo conectar con el BOE.") from exc
+
+    except requests.exceptions.RequestException as exc:
+        raise ErrorDescarga("Error inesperado durante la descarga del BOE.") from exc
 
     contenido = response.content
 
@@ -86,3 +106,24 @@ def guardar_evidencia(
     )
 
     return xml_path, meta_path
+
+
+def verificar_evidencia(
+    xml_path: str | Path,
+    meta_path: str | Path,
+) -> bool:
+    """Comprueba el SHA-256 del XML frente al hash registrado."""
+    try:
+        contenido = Path(xml_path).read_bytes()
+
+        metadata = json.loads(Path(meta_path).read_text(encoding="utf-8"))
+
+    except (OSError, ValueError):
+        return False
+
+    if not isinstance(metadata, dict):
+        return False
+
+    hash_registrado = metadata.get("sha256")
+
+    return sha256_bytes(contenido) == hash_registrado
