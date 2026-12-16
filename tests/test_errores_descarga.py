@@ -38,6 +38,7 @@ def test_error_descarga(fallo, mensaje, monkeypatch, tmp_path, capsys):
     captura = capsys.readouterr()
 
     assert mensaje in captura.err
+    assert captura.err.endswith("\n")
     assert "finalizado correctamente" not in captura.out
     assert not (tmp_path / "data/raw").exists()
     assert not (tmp_path / "data/processed").exists()

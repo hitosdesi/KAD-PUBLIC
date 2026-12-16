@@ -47,7 +47,7 @@ def main(argv=None):
         meta_path = xml_path.with_suffix(".json")
 
         if not verificar_evidencia(xml_path, meta_path):
-            parser.exit(1, "[ERROR] Fallo de integridad.\\n")
+            parser.exit(1, "[ERROR] Fallo de integridad.\n")
 
         print("[+] Verificacion de integridad correcta.")
         return
@@ -84,7 +84,7 @@ def main(argv=None):
         try:
             resultado = obtener_sumario(fecha)
         except ErrorDescarga as exc:
-            parser.exit(1, f"[ERROR] {exc}\\n")
+            parser.exit(1, f"[ERROR] {exc}\n")
 
         print(f"[+] HTTP: {resultado['status_code']}")
         print(f"[+] SHA-256: {resultado['sha256']}")
@@ -92,7 +92,7 @@ def main(argv=None):
         xml_path, meta_path = guardar_evidencia(resultado)
 
         if not verificar_evidencia(xml_path, meta_path):
-            parser.exit(1, "[ERROR] Fallo de integridad.\\n")
+            parser.exit(1, "[ERROR] Fallo de integridad.\n")
 
         print("[+] Verificacion de integridad correcta.")
 
