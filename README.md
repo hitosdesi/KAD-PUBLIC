@@ -7,7 +7,11 @@ el XML original y filtrar documentos por palabras clave.
 
 - Descarga del sumario diario desde la API del BOE.
 - Conservación del XML original y metadatos de descarga.
-- Cálculo de SHA-256 para comprobar integridad.
+- Cálculo y verificación de SHA-256.
+- Consulta parametrizada por fecha.
+- Procesamiento XML sin conexión.
+- Configuración de palabras clave.
+- Gestión controlada de errores de descarga.
 - Extracción de documentos y enlaces.
 - Filtrado de títulos relacionados con contratos, ayudas y empresas.
 - Exportación de resultados en JSON.
@@ -24,7 +28,52 @@ Ejecuta estos comandos desde la carpeta del proyecto:
     python -m pip install -r requirements.txt
     python src/main.py
 
-Requiere conexión a Internet y consulta la fecha actual del equipo.
+La consulta directa al BOE requiere conexión a Internet.
+Por defecto, se consulta la fecha actual del equipo.
+
+### Ejemplos de uso
+
+Consultar una fecha concreta:
+
+    python src/main.py --fecha 20261215
+
+Procesar un XML local sin conexión:
+
+    python src/main.py --xml muestra.xml
+
+Configurar palabras clave personalizadas:
+
+    python src/main.py --fecha 20261215 --palabra-clave energia --palabra-clave infraestructura
+
+Verificar la integridad de una evidencia almacenada:
+
+    python src/main.py --verificar data/raw/boe/boe_20261215.xml
+
+Consultar las opciones disponibles:
+
+    python src/main.py --help
+
+Las descargas se verifican antes de procesarse.
+Los errores de conexión, timeout y HTTP se gestionan
+mediante mensajes comprensibles y un código de salida no cero.
+
+## Control de calidad
+
+Instalar las dependencias de desarrollo:
+
+    python -m pip install -r requirements-dev.txt
+
+Ejecutar el análisis estático, comprobar el formato y realizar las pruebas:
+
+    ruff check src/ tests/
+    ruff format --check src/ tests/
+    python -m pytest -v
+
+GitHub Actions ejecuta automáticamente el análisis estático
+y las pruebas mediante dos trabajos secuenciales.
+
+Las pruebas utilizan archivos temporales y simulaciones HTTP
+para garantizar su reproducibilidad sin conexión al BOE.
 
 ## Resultados
 
@@ -42,7 +91,7 @@ Prototipo v0.3 en desarrollo.
 - El SHA-256 no acredita autenticidad por sí solo.
 - La integración con IA y la fuente de contratación están pendientes.
 - Los módulos vacíos están reservados para desarrollo futuro.
-- Todavía no incluye pruebas automatizadas.
+- Las pruebas automatizadas simulan las respuestas HTTP del BOE.
 
 ## Autor
 
@@ -86,7 +135,7 @@ del BOE mediante:
 - Verificación de integridad y trazabilidad.
 - Pruebas unitarias reproducibles.
 
-El desarrollo se realizará en dos iteraciones.
+El desarrollo se organiza en dos iteraciones.
 La integración de agentes de inteligencia artificial queda
 fuera del alcance de esta actividad académica.
 
@@ -95,3 +144,15 @@ fuera del alcance de esta actividad académica.
 - [Repositorio](https://github.com/hitosdesi/KAD-PUBLIC)
 - [Issues](https://github.com/hitosdesi/KAD-PUBLIC/issues)
 - [Tablero Kanban](https://github.com/users/hitosdesi/projects/1)
+
+## Definition of Done (DoD)
+
+Criterios de finalización para la integración:
+
+- Criterios de aceptación satisfechos.
+- Pruebas automatizadas superadas.
+- Análisis estático y formato correctos.
+- Commit descriptivo vinculado a su issue.
+- Documentación actualizada.
+- Pull Request revisada y pipeline satisfactorio.
+- Integración en main y actualización del tablero Kanban.
