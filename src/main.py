@@ -21,6 +21,13 @@ def main(argv=None):
         type=Path,
         help="Procesar un archivo XML local sin conexión",
     )
+    parser.add_argument(
+        "--palabra-clave",
+        action="append",
+        dest="palabras_clave",
+        help="Palabra clave personalizada (opcion repetible)",
+    )
+
     args = parser.parse_args(argv)
 
     print()
@@ -77,7 +84,10 @@ def main(argv=None):
     print()
     print("[+] Buscando documentos potencialmente relevantes...")
 
-    relevantes = detectar_relevantes(parseado["items"])
+    relevantes = detectar_relevantes(
+        parseado["items"],
+        palabras_clave=args.palabras_clave,
+    )
 
     relevantes_path = salida / f"{prefijo}_relevantes.json"
 

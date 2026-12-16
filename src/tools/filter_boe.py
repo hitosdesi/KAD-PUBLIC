@@ -27,16 +27,25 @@ PALABRAS_CLAVE = [
 ]
 
 
-def detectar_relevantes(items: list[dict]) -> list[dict]:
+def detectar_relevantes(
+    items: list[dict],
+    palabras_clave: list[str] | None = None,
+) -> list[dict]:
+    palabras = PALABRAS_CLAVE if palabras_clave is None else palabras_clave
+
+    palabras = list(
+        dict.fromkeys(
+            palabra.strip().casefold() for palabra in palabras if palabra.strip()
+        )
+    )
+
     relevantes = []
 
     for item in items:
         titulo = item.get("titulo", "")
-        titulo_lower = titulo.lower()
+        titulo_lower = titulo.casefold()
 
-        coincidencias = [
-            palabra for palabra in PALABRAS_CLAVE if palabra in titulo_lower
-        ]
+        coincidencias = [palabra for palabra in palabras if palabra in titulo_lower]
 
         if coincidencias:
             nuevo = dict(item)
